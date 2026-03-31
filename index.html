@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAKURA 快速預約</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        :root { --sakura-red: #e60012; --bg-gray: #f4f7f9; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: #8fa0ab; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; width: 100%; max-width: 400px; border-radius: 25px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .header { background-color: var(--sakura-red); color: white; padding: 20px; display: flex; align-items: center; position: relative; }
+        .header img { width: 40px; height: 40px; margin-right: 15px; }
+        .header h2 { margin: 0; font-size: 1.2rem; }
+        .header p { margin: 0; font-size: 0.8rem; opacity: 0.9; }
+        .content { padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.9rem; color: #666; margin-bottom: 5px; font-weight: bold; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box; background: var(--bg-gray); font-size: 1rem; }
+        .member-info { background: #f8f9fa; border: 1px solid #eee; padding: 15px; border-radius: 15px; display: flex; align-items: center; justify-content: space-between; }
+        .member-detail { display: flex; align-items: center; }
+        .avatar { width: 35px; height: 35px; background: #4caf50; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 0.8rem; }
+        .badge { background: #4caf50; color: white; font-size: 0.7rem; padding: 3px 10px; border-radius: 10px; }
+        .btn-submit { width: 100%; padding: 15px; background: #e0e0e0; color: #888; border: none; border-radius: 15px; font-weight: bold; font-size: 1.1rem; cursor: not-allowed; transition: 0.3s; }
+        .btn-submit.active { background: var(--sakura-red); color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <img src="https://img.icons8.com/color/96/calendar--v1.png" alt="icon">
+        <div>
+            <h2>快速預約</h2>
+            <p>SAKURA 健檢 / 維修服務</p>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="form-group">
+            <label>服務類型</label>
+            <select id="serviceType">
+                <option value="" disabled selected>請選擇服務類型</option>
+                <option value="維修">廚具維修</option>
+                <option value="健檢">年度健檢</option>
+                <option value="丈量">改裝丈量</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>聯絡資訊</label>
+            <div class="member-info">
+                <div class="member-detail">
+                    <div class="avatar" id="userAvatar">S</div>
+                    <div>
+                        <div style="font-weight: bold;" id="userName">SAKURA 會員</div>
+                        <div style="font-size: 0.8rem; color: #888;" id="userPhone">0912-***-888</div>
+                    </div>
+                </div>
+                <div class="badge">LINE 已綁定</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>預約日期</label>
+            <input type="date" id="appointmentDate">
+        </div>
+
+        <div class="form-group">
+            <label>預約時間</label>
+            <input type="time" id="appointmentTime">
+        </div>
+
+        <button class="btn-submit" id="submitBtn">請填寫完整資訊</button>
+    </div>
+</div>
+
+<script>
+    // 1. 初始化 LIFF，落實一鍵登入
+    async function main() {
+        try {
+            await liff.init({ liffId: "您的_LIFF_ID" }); // 請替換成您在 LINE 控制台取得的 ID
+            if (liff.isLoggedIn()) {
+                const profile = await liff.getProfile();
+                document.getElementById('userName').innerText = profile.displayName;
+                if (profile.pictureUrl) {
+                    document.getElementById('userAvatar').innerHTML = `<img src="${profile.pictureUrl}" style="width:100%; border-radius:50%">`;
+                }
+            } else {
+                liff.login();
+            }
+        } catch (err) {
+            console.log("LIFF 初始化失敗", err);
+        }
+    }
+    main();
+
+    // 2. 表單防呆與監控邏輯
+    const inputs = ['serviceType', 'appointmentDate', 'appointmentTime'];
+    const btn = document.getElementById('submitBtn');
+
+    document.addEventListener('input', () => {
+        const isComplete = inputs.every(id => document.getElementById(id).value !== "");
+        if (isComplete) {
+            btn.innerText = "立即送出預約";
+            btn.classList.add('active');
+            btn.disabled = false;
+        }
+    });
+
+    // 3. 送出預約並啟動 24H 監控計畫
+    btn.onclick = () => {
+        alert("預約已成功送出！\n系統已啟動 24 小時服務監控機制。");
+        // 此處可介接 Webhook 拋轉資料至 iCare 系統 [cite: 130-133]
+        liff.closeWindow(); 
+    };
+</script>
+
+</body>
+</html>
